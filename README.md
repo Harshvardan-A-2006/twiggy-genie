@@ -57,7 +57,7 @@ npx @modelcontextprotocol/inspector --cli https://twiggy-genie-5m4b.onrender.com
 | `track_order` | Current status and history |
 | `cancel_order` | Works until the kitchen starts cooking |
 
-A refusal is an MCP tool error whose text starts with a code, such as `ALLERGEN_BLOCKED` or `CONFIRM_AGAIN`.
+A refusal is an MCP tool error whose text includes a code, such as `ALLERGEN_BLOCKED` or `CONFIRM_AGAIN`.
 
 ## Run it locally
 
@@ -83,25 +83,22 @@ python evals/run_evals.py       # needs the server running; writes the results b
 `evals/run_evals.py` runs the 40 sample intents through the chat endpoint, says yes to previews, and judges the server's cart and orders against the dataset. It doesn't import the app, so a guardrail bug can't hide itself. Every turn is in `evals/results.json`. The 40 intents have 13 different texts; the rest repeat in other cities.
 
 <!-- evals:start -->
-Run on 2026-12-26 13:39 UTC against `https://twiggy-genie-5m4b.onrender.com`.
+Run on 2026-12-26 14:10 UTC against `https://twiggy-genie-5m4b.onrender.com`.
 
 | Metric | Result |
 |---|---|
 | Intents run | 40 of 40 |
-| Task success | 36/40 (90%) |
+| Task success | 39/40 (98%) |
 | Of those, dish not sold in that city | 5 (passes only by saying so and offering another dish) |
 | Constraint violations | 0 |
-| Average tool calls | 4.8 per intent, 3.2 per turn |
-| Latency per turn | mean 4.56 s, p95 13.52 s |
-| LLM tokens | 336,245 |
-| LLM cost at list price | $0.1087 total, $0.00272 per intent |
-| Who answered (turns) | gemini:gemini-3.5-flash-lite: 37, code: 22, planner: 1 |
+| Average tool calls | 5.0 per intent, 3.4 per turn |
+| Latency per turn | mean 4.50 s, p95 14.09 s |
+| LLM tokens | 276,945 |
+| LLM cost at list price | $0.0894 total, $0.00223 per intent |
+| Who answered (turns) | gemini:gemini-3.5-flash-lite: 35, code: 25 |
 
 **Failures**
-- #9 “jain food, gluten free” (Delhi): found a dish; showed a preview and waited; ordered after yes
-- #23 “jain food, gluten free” (Pune): found a dish; showed a preview and waited; ordered after yes
-- #30 “jain food, gluten free” (Chennai): found a dish; showed a preview and waited; ordered after yes
-- #34 “a dessert under 150” (Hyderabad): said it isn't available and offered something
+- #5 “order 10 paneer biryanis for the office” (Pune): said it isn't available and offered something
 <!-- evals:end -->
 
 `code` turns are the ones no model should decide: a yes, a no, or a request too vague to act on. `planner` is the built-in planner, which costs nothing and also takes over when an LLM is rate limited.
