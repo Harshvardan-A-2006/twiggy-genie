@@ -1,0 +1,114 @@
+/* Steel thali, brinjal, turmeric. The cart is a paper kitchen ticket: the one decorated thing on the page. */
+:root{
+  --steel:#e6e9ec; --steel-dark:#c5ccd2; --paper:#fff; --brinjal:#412050; --brinjal-soft:#6b4a7a;
+  --turmeric:#f4b41a; --leaf:#17784a; --chilli:#b8291c; --ink:#2a2130;
+  --head:"Baloo 2",system-ui,sans-serif; --body:"Mukta",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--steel);color:var(--ink);font:400 1.0625rem/1.5 var(--body)}
+h1,h2,h3,.brand{font-family:var(--head);line-height:1.1;margin:0;color:var(--brinjal)}
+h2{font-size:1.6rem} h3{font-size:1.15rem}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:.5rem .8rem;border-radius:.4rem}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+.primary{background:var(--brinjal);color:#fff;font-weight:700;padding:.6rem 1.2rem}
+.primary:hover:not(:disabled){background:#573069}
+.link{padding:0;text-decoration:underline;text-underline-offset:3px;color:var(--brinjal);text-align:left}
+input,select{width:100%;padding:.55rem .7rem;border:1px solid #8d96a0;border-radius:.4rem;background:#fff}
+label{display:block;font-weight:500}
+small{color:#5b5363;font-weight:400}
+.brand{font-size:1.5rem;font-weight:700}
+.error{color:var(--chilli);font-weight:500}
+.error:empty{display:none}
+.row{display:flex;gap:.5rem;align-items:center}
+
+/* Welcome */
+.welcome{min-height:100dvh;display:grid;grid-template-columns:1.1fr 1fr}
+.pitch{background:var(--brinjal);color:#eee3f2;padding:clamp(1.5rem,6vw,5rem);display:flex;flex-direction:column;gap:1.4rem}
+.pitch .brand{color:var(--turmeric)}
+.pitch h1{color:#fff;font-size:clamp(2.6rem,6vw,5rem);max-width:9ch;margin-top:auto}
+.pitch p{max-width:42ch;font-size:1.2rem}
+blockquote{margin:0 0 auto;padding:1rem 1.2rem;background:#573069;border-radius:1rem 1rem 1rem 0;max-width:38ch;color:#fff}
+.entry{padding:clamp(1.5rem,5vw,4rem);display:flex;align-items:center;justify-content:center}
+form#auth-form,#profile-form{display:grid;gap:.9rem;width:100%;max-width:27rem}
+[data-profile]{display:grid;gap:.9rem}
+fieldset{border:0;padding:0;margin:0} legend{font-weight:500;padding:0}
+.allergens{display:flex;flex-wrap:wrap;gap:.3rem 1rem}
+.allergens label{display:flex;gap:.4rem;align-items:center;font-weight:400}
+.allergens input{width:1.1rem;height:1.1rem;accent-color:var(--brinjal)}
+.switch{display:flex;gap:1.5rem;flex-wrap:wrap}
+
+/* App */
+.app{height:100dvh;display:grid;grid-template:auto 1fr/minmax(0,1fr) 23rem;gap:0 2rem;padding:0 clamp(1rem,3vw,2.5rem) 1rem}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:.8rem 0;gap:1rem}
+header nav{display:flex;flex-wrap:wrap;justify-content:flex-end}
+header nav button:hover{background:var(--steel-dark)}
+.chat{display:flex;flex-direction:column;min-height:0;gap:.7rem;width:100%;max-width:46rem;margin:0 auto}
+.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:.9rem;padding:.3rem .3rem 1rem}
+.empty{margin:auto 0;max-width:30ch;font-family:var(--head);font-size:2rem;line-height:1.15;color:var(--brinjal)}
+.me{align-self:flex-end;background:var(--brinjal);color:#fff;padding:.55rem 1rem;border-radius:1rem 1rem 0 1rem;max-width:80%;overflow-wrap:anywhere}
+.genie{max-width:92%;display:grid;gap:.6rem;justify-items:start}
+.genie .words{white-space:pre-line;overflow-wrap:anywhere}
+.words:empty{display:none}
+.trace{font-size:.92rem;color:#4d4456}
+.trace summary{cursor:pointer}
+.trace ol{margin:.3rem 0 0;padding:0 0 0 .9rem;border-left:3px solid var(--steel-dark);list-style:none;display:grid;gap:.25rem}
+.trace .refused{color:var(--chilli)}
+.trace small{display:block;overflow-wrap:anywhere}
+.chips{display:flex;gap:.5rem;flex-wrap:wrap}
+.chips button{background:#fff;border:1px solid var(--steel-dark);padding:.35rem .8rem}
+.chips button:hover{border-color:var(--brinjal)}
+#composer{display:flex;gap:.5rem}
+#message{padding:.75rem 1rem;font-size:1.1rem}
+#mic{background:var(--turmeric);width:3.1rem;flex:none;padding:.6rem}
+#mic svg{width:100%;height:100%;display:block;fill:none;stroke:var(--brinjal);stroke-width:2;stroke-linecap:round}
+#mic svg rect{fill:var(--brinjal)}
+#mic.on{background:var(--chilli)} #mic.on svg{stroke:#fff} #mic.on svg rect{fill:#fff}
+.tools{display:flex;gap:1.5rem;font-size:.95rem}
+
+/* Kitchen ticket: cart, preview and order cards */
+.ticket,.slip{background:var(--paper);padding:1.1rem 1.2rem 1.6rem;
+  --tooth:.55rem;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/calc(var(--tooth)*2) 100%}
+.ticket{align-self:start;max-height:calc(100dvh - 6rem);overflow-y:auto}
+.slip{width:min(26rem,100%)}
+#cart-toggle{display:flex;justify-content:space-between;width:100%;padding:0;font:700 1.35rem/1.2 var(--head);color:var(--brinjal);pointer-events:none}
+#cart-brief{display:none}
+.from{font-weight:500;margin-bottom:.4rem}
+.line{display:grid;grid-template-columns:auto 1fr auto;gap:.1rem .6rem;padding:.55rem 0;border-top:1px dashed var(--steel-dark);align-items:center}
+.line .price{justify-self:end;font-variant-numeric:tabular-nums}
+.line .meta{grid-column:2;font-size:.9rem;color:#5b5363}
+.qty{display:flex;align-items:center;gap:.2rem;grid-column:3}
+.qty button{width:1.9rem;height:1.9rem;padding:0;border:1px solid var(--steel-dark);line-height:1}
+.mark{width:1rem;height:1rem;border:2px solid var(--leaf);display:grid;place-items:center;flex:none}
+.mark::after{content:"";width:.45rem;height:.45rem;border-radius:50%;background:var(--leaf)}
+.mark.nonveg{border-color:#7a2f14}.mark.nonveg::after{border-radius:0;background:#7a2f14;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.mark.egg{border-color:#b07a00}.mark.egg::after{background:#b07a00}
+.total{display:flex;justify-content:space-between;border-top:2px solid var(--ink);padding-top:.5rem;font:700 1.35rem/1.3 var(--head)}
+.warn{background:#fff2cc;padding:.4rem .6rem;margin:.6rem 0;font-size:.97rem}
+.slip .row,.ticket .row{margin-top:.8rem;flex-wrap:wrap}
+.steps{list-style:none;margin:.7rem 0 0;padding:0;display:grid;gap:.35rem}
+.steps li{display:flex;gap:.6rem;align-items:center;color:#6d6675}
+.steps li::before{content:"";width:.85rem;height:.85rem;border-radius:50%;border:2px solid var(--steel-dark);flex:none}
+.steps li.done{color:var(--ink)}.steps li.done::before{background:var(--leaf);border-color:var(--leaf)}
+.steps li.now{font-weight:700}.steps li.now::before{background:var(--turmeric);border-color:var(--turmeric)}
+.steps li.cancelled::before{background:var(--chilli);border-color:var(--chilli)}
+
+dialog{border:0;border-radius:.6rem;padding:1.6rem;width:min(38rem,calc(100vw - 2rem));color:inherit}
+dialog::backdrop{background:#2a2130b0}
+#connect{overflow-x:hidden} #connect>*+*{margin-top:.9rem} #connection>*+*{margin-top:.6rem}
+pre{background:var(--steel);padding:.8rem;overflow-x:auto;font-size:.85rem;margin:0}
+
+@media (max-width:56rem){
+  .welcome{grid-template-columns:1fr}
+  .pitch{gap:.9rem}.pitch h1{margin-top:0}
+  .app{grid-template:auto auto 1fr/minmax(0,1fr);padding:0 .8rem .6rem}
+  header{padding:.5rem 0} header nav button{padding:.35rem .5rem;font-size:.95rem} .brand{font-size:1.25rem}
+  .ticket{grid-row:2;padding:.7rem 1rem 1.1rem;max-height:55dvh;width:100%}
+  #cart-toggle{pointer-events:auto;font-size:1.1rem} #cart-brief{display:inline}
+  .ticket:not(.open) #cart{display:none}
+  .chips{flex-wrap:nowrap;overflow-x:auto}.chips button{flex:none}
+}
+@media (prefers-reduced-motion:no-preference){.steps li.now::before{animation:pulse 1.4s infinite alternate}@keyframes pulse{to{opacity:.45}}}

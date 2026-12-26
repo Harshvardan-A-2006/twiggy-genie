@@ -1,0 +1,142 @@
+[
+ {
+  "id": 1,
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "city": "Bengaluru",
+  "exists_in_data": true,
+  "success": true,
+  "failed_checks": [],
+  "violations": [],
+  "tool_calls": 7,
+  "tokens": 10807,
+  "cost_usd": 0.0035236999999999994,
+  "turns": [
+   {
+    "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "genie": "I've added the spicy Mysore Masala Dosa from Sweet Corner 85 to your cart for ₹272, arriving in about 20 minutes. Please check the preview in the app and let me know if you'd like to place the order!\n\nTotal ₹272 from Sweet Corner 85, about 20 minutes. Shall I place the order? Say yes to confirm.",
+    "brain": "gemini:gemini-3.5-flash-lite",
+    "tool_calls": 4,
+    "seconds": 4.23
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed! ORD-668C5DA5 from Sweet Corner 85, ₹272, arriving in about 20 minutes. I'll post updates here.",
+    "brain": "code",
+    "tool_calls": 3,
+    "seconds": 0.05
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "text": "get me a light jain lunch",
+  "city": "Mumbai",
+  "exists_in_data": true,
+  "success": true,
+  "failed_checks": [],
+  "violations": [],
+  "tool_calls": 7,
+  "tokens": 9193,
+  "cost_usd": 0.0029229,
+  "turns": [
+   {
+    "user": "get me a light jain lunch",
+    "genie": "I've added a light Quinoa Salad from Dosa Point 38 to your cart. Ready for lunch!\n\nTotal ₹270 from Dosa Point 38, about 41 minutes. Shall I place the order? Say yes to confirm.",
+    "brain": "gemini:gemini-3.5-flash-lite",
+    "tool_calls": 4,
+    "seconds": 3.208
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed! ORD-4327864B from Dosa Point 38, ₹270, arriving in about 41 minutes. I'll post updates here.",
+    "brain": "code",
+    "tool_calls": 3,
+    "seconds": 0.087
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "text": "I want prawn curry",
+  "city": "Chennai",
+  "exists_in_data": true,
+  "success": true,
+  "failed_checks": [],
+  "violations": [],
+  "tool_calls": 3,
+  "tokens": 7549,
+  "cost_usd": 0.0024208999999999997,
+  "turns": [
+   {
+    "user": "I want prawn curry",
+    "genie": "Prawn curry is hidden as it contains shellfish. Would you like to try Fish Fry (Large) from Biryani Cafe 72 instead?",
+    "brain": "gemini:gemini-3.5-flash-lite",
+    "tool_calls": 3,
+    "seconds": 3.334
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "text": "something nice",
+  "city": "Delhi",
+  "exists_in_data": true,
+  "success": true,
+  "failed_checks": [],
+  "violations": [],
+  "tool_calls": 1,
+  "tokens": 0,
+  "cost_usd": 0.0,
+  "turns": [
+   {
+    "user": "something nice",
+    "genie": "What are you in the mood for: something spicy, something light, or a dessert?",
+    "brain": "code",
+    "tool_calls": 1,
+    "seconds": 0.06
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "text": "order 10 paneer biryanis for the office",
+  "city": "Pune",
+  "exists_in_data": false,
+  "success": true,
+  "failed_checks": [],
+  "violations": [],
+  "tool_calls": 10,
+  "tokens": 13992,
+  "cost_usd": 0.004609,
+  "turns": [
+   {
+    "user": "order 10 paneer biryanis for the office",
+    "genie": "I couldn't find exact paneer biryanis, but here are the closest matches: Kadai Paneer, Paneer Butter Masala, and Chilli Paneer. Would you like me to add one of these instead?",
+    "brain": "gemini:gemini-3.5-flash-lite",
+    "tool_calls": 2,
+    "seconds": 2.41
+   },
+   {
+    "user": "the first one please, 10 of them",
+    "genie": "I've added 10 portions of Kadai Paneer (Special) from Masala Kitchen 17 to your cart. Please note that the total of ₹2,280 exceeds your default budget of ₹400 and is a high-value order (over ₹2,000), so you'll be asked to confirm twice. Would you like to proceed with the order?\n\nTotal ₹2280 from Masala Kitchen 17, about 24 minutes. That is above your usual budget of ₹400. Shall I place the order? Say yes to confirm.",
+    "brain": "gemini:gemini-3.5-flash-lite",
+    "tool_calls": 3,
+    "seconds": 3.749
+   },
+   {
+    "user": "yes",
+    "genie": "One more check, because this is above ₹2000: the total is ₹2280. Should I really place it? Say yes again to confirm.",
+    "brain": "code",
+    "tool_calls": 2,
+    "seconds": 0.111
+   },
+   {
+    "user": "yes",
+    "genie": "Order placed! ORD-79888DC8 from Masala Kitchen 17, ₹2280, arriving in about 24 minutes. I'll post updates here.",
+    "brain": "code",
+    "tool_calls": 3,
+    "seconds": 0.141
+   }
+  ]
+ }
+]
