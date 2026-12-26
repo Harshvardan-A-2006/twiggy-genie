@@ -172,7 +172,7 @@ async def _turn(user, text, messages, tools, state, stats):
             finished = await planner.finish(request, tools)
             for event in tools.drain():
                 yield event
-            yield _say(finished or held)
+            yield _say(finished or _with_question(held, state, request.hinglish))
         state["offered"] = bool(state.get("options")) and not tools.cart_changed
 
     if tools.cart_changed and not tools.cart["items"]:
@@ -181,6 +181,17 @@ async def _turn(user, text, messages, tools, state, stats):
         yield _say("\n\n")
         async for event in _show_preview(tools, state, request.hinglish):
             yield event
+
+
+def _with_question(reply: str, state: dict, hinglish: bool) -> str:
+    """An offer must end with a question, so the user knows it's their turn. The LLM sometimes leaves it out."""
+    if "?" in reply:
+        return reply
+    if state.get("options"):
+        question = "Inmein se kuch chahiye?" if hinglish else "Would you like one of these?"
+    else:
+        question = "Iske badle kya chahiye?" if hinglish else "What would you like instead?"
+    return f"{reply.rstrip()} {question}"
 
 
 def _open_request(text: str) -> dict:

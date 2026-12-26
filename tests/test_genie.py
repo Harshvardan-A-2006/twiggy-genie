@@ -178,6 +178,14 @@ def test_code_leaves_the_llm_reply_alone_otherwise(token, fake_llm, profile, mes
     assert get(t, "/api/cart")["items"] == []
 
 
+def test_an_offer_always_ends_with_a_question(token, fake_llm):
+    """Found by the evals: Gemini named three alternatives and stopped there."""
+    script, _ = fake_llm
+    script += [{"calls": [("search_restaurants", {"query": "paneer biryani"})]}, {"text": "I only have Kadai Paneer."}]
+    turn = chat(token("veg", city="Pune"), "order 10 paneer biryanis for the office")
+    assert turn["text"] == "I only have Kadai Paneer. Would you like one of these?"
+
+
 def test_planner_takes_over_when_the_llm_keeps_searching(token, fake_llm):
     """Found by the evals: nothing in Hyderabad costs under 150, and Gemini searched until it ran out of steps."""
     script, _ = fake_llm
