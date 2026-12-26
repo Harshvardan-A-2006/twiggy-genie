@@ -7,6 +7,31 @@ Order food by chatting, from Twiggy's own web app or from any assistant that spe
 
 One FastAPI service holds the commerce API, the MCP server, the Genie agent and the web app. [ARCHITECTURE.md](ARCHITECTURE.md) explains the design.
 
+## Test login
+
+| Email | Password |
+|---|---|
+| `demo@example.com` | `twiggy-demo-2026` |
+
+Vegetarian, allergic to peanuts, Bengaluru, budget ₹500. Everyone who uses this login shares one cart, so for a clean start click **Try as a guest** or create an account.
+
+## Feature status
+
+| | Feature | Status |
+|---|---|---|
+| M1 | Sign-up, login, profile, one cart and order list per user | Done |
+| M2 | Search filters, delivery time, menus, carts, order lifecycle, closed restaurants | Done |
+| M3 | MCP server with 8 typed tools and a token per user | Done. Tested with MCP Inspector and `mcp-remote`, the bridge Claude Desktop uses |
+| M4 | Genie: multi-turn edits, one clarifying question, preview and yes before ordering | Done |
+| M5 | Guardrails in code: allergens, diet, ₹2,000 second yes, injected text | Done |
+| M6 | Eval script and results | Done, all 40 intents |
+| G1 | Streaming replies with a tool-call trace | Done |
+| G2 | "Your usual" from past orders | Done |
+| G3 | Live order tracking in the chat (SSE) | Done |
+| Bonus | Hinglish, suggestions by time of day | Done |
+| Bonus | Voice in and out | Built. Needs a browser with speech recognition, such as Chrome or Edge |
+| Bonus | Group orders, suggestions by weather | Not built |
+
 ## Get a test token
 
 ```bash
@@ -71,6 +96,8 @@ copy .env.example .env          # Windows. On macOS or Linux: cp .env.example .e
 python -m uvicorn app.main:app --port 8000
 ```
 
+`.env.example` lists every setting: `DATABASE_URL` for Postgres, and `GEMINI_API_KEY`, `GROQ_API_KEY` or `OPENROUTER_API_KEY` for the LLM. All are optional locally.
+
 Open http://127.0.0.1:8000. Without `DATABASE_URL` it uses a SQLite file, and without an LLM key Genie uses its built-in planner.
 
 ```bash
@@ -112,6 +139,19 @@ No failures in this run.
 - "Your usual", from past orders
 - Live order tracking pushed into the chat, including orders placed from Claude Desktop or Cursor
 - Voice ordering in and out (Chrome or Edge), Hinglish, and suggestions by time of day
+
+## AI usage log
+
+This project was built with Claude (Anthropic), which the rules allow.
+
+| Part | Claude | Me |
+|---|---|---|
+| Design and code | Proposed the architecture and wrote the backend, MCP server, agent, web app and tests | Gave it the brief and dataset, and ran the app and tests on my machine |
+| Deployment | Wrote the Dockerfile and `render.yaml`, and guided the setup | Set up GitHub, Neon, Render, Gemini and uptime monitoring |
+| Evals | Wrote the eval script and the fixes | Ran it against the live app with Gemini, reported each failure and asked for the last one to be fixed |
+| Docs | Wrote this README and ARCHITECTURE.md | Checked the live link, the MCP endpoint and the results |
+
+In the app itself, Gemini (`gemini-3.5-flash-lite`) answers the chat.
 
 ## Good to know
 

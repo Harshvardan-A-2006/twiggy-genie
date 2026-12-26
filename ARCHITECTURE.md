@@ -26,7 +26,7 @@ flowchart LR
 | `app/agent/tools.py` | Genie's MCP client. Attaches the user's limits to every call |
 | `app/agent/llm.py`, `planner.py` | The two "brains" that can act on a request |
 
-## Decisions
+## Decisions and trade-offs
 
 **The confirmation id lives in code.** A prompt that says "always ask first" is a request a model can ignore. `place_order` spends an id that only `preview_order` issues. The id belongs to one user, expires after 10 minutes, works once, and holds a hash of the cart and address, so it is void if anything changed after the user looked. It is spent with a single `UPDATE ... WHERE used_at IS NULL`, so two parallel calls can't both order.
 
@@ -48,7 +48,39 @@ flowchart LR
 
 **The MCP server is stateless.** Any instance can answer any call, and restarts lose nothing.
 
-## Data
+## Data model
+
+```mermaid
+erDiagram
+  users ||--o{ tokens : has
+  users ||--o{ cart_items : "fills"
+  users ||--o{ confirmations : "gets from preview"
+  users ||--o{ orders : places
+  users ||--o| chat_states : "talks in"
+  restaurants ||--|{ dishes : serves
+  dishes ||--o{ cart_items : "is in"
+  restaurants ||--o{ orders : receives
+  users { string id PK
+    string email
+    string password_hash
+    string city
+    string diet
+    json allergens
+    int budget }
+  confirmations { string id PK
+    string user_id FK
+    string cart_hash
+    int stage
+    float expires_at
+    float used_at }
+  orders { string id PK
+    string user_id FK
+    json items
+    int total
+    string status
+    json schedule
+    json history }
+```
 
 `users`, `tokens`, `restaurants`, `dishes`, `cart_items`, `confirmations`, `orders`, `chat_states`. Passwords are hashed with scrypt and tokens stored as SHA-256. Every cart, confirmation and order query filters by user id, and another user's order gives the same "not found" as one that doesn't exist. Orders keep a copy of their items, so later price changes don't alter them.
 
