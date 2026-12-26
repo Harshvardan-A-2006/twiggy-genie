@@ -2,15 +2,15 @@
 
 Order food by chatting, from Twiggy's own web app or from any assistant that speaks MCP (Claude Desktop, Cursor, MCP Inspector). India AI Open, Round 2, AI Engineer (Build).
 
-**Live app:** ADD_YOUR_LINK
-**MCP endpoint:** ADD_YOUR_LINK/mcp
+**Live app:** https://twiggy-genie-5m4b.onrender.com
+**MCP endpoint:** https://twiggy-genie-5m4b.onrender.com/mcp
 
 One FastAPI service holds the commerce API, the MCP server, the Genie agent and the web app. [ARCHITECTURE.md](ARCHITECTURE.md) explains the design.
 
 ## Get a test token
 
 ```bash
-curl -X POST ADD_YOUR_LINK/api/eval/token \
+curl -X POST https://twiggy-genie-5m4b.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500}'
 # {"token": "twg_..."}
@@ -26,7 +26,7 @@ This creates a fresh user. Send the token to `/mcp` as `Authorization: Bearer tw
 ```json
 {"mcpServers": {"twiggy": {
   "command": "npx",
-  "args": ["-y", "mcp-remote", "ADD_YOUR_LINK/mcp", "--header", "Authorization:${AUTH}"],
+  "args": ["-y", "mcp-remote", "https://twiggy-genie-5m4b.onrender.com/mcp", "--header", "Authorization:${AUTH}"],
   "env": {"AUTH": "Bearer twg_..."}
 }}}
 ```
@@ -34,13 +34,13 @@ This creates a fresh user. Send the token to `/mcp` as `Authorization: Bearer tw
 **Cursor** (`~/.cursor/mcp.json`):
 
 ```json
-{"mcpServers": {"twiggy": {"url": "ADD_YOUR_LINK/mcp", "headers": {"Authorization": "Bearer twg_..."}}}}
+{"mcpServers": {"twiggy": {"url": "https://twiggy-genie-5m4b.onrender.com/mcp", "headers": {"Authorization": "Bearer twg_..."}}}}
 ```
 
 **MCP Inspector:**
 
 ```bash
-npx @modelcontextprotocol/inspector --cli ADD_YOUR_LINK/mcp --transport http \
+npx @modelcontextprotocol/inspector --cli https://twiggy-genie-5m4b.onrender.com/mcp --transport http \
   --header "Authorization: Bearer twg_..." --method tools/list
 ```
 
