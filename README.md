@@ -83,22 +83,21 @@ python evals/run_evals.py       # needs the server running; writes the results b
 `evals/run_evals.py` runs the 40 sample intents through the chat endpoint, says yes to previews, and judges the server's cart and orders against the dataset. It doesn't import the app, so a guardrail bug can't hide itself. Every turn is in `evals/results.json`. The 40 intents have 13 different texts; the rest repeat in other cities.
 
 <!-- evals:start -->
-Run on 2026-12-26 14:10 UTC against `https://twiggy-genie-5m4b.onrender.com`.
+Run on 2026-12-26 14:32 UTC against `https://twiggy-genie-5m4b.onrender.com`.
 
 | Metric | Result |
 |---|---|
 | Intents run | 40 of 40 |
-| Task success | 39/40 (98%) |
+| Task success | 40/40 (100%) |
 | Of those, dish not sold in that city | 5 (passes only by saying so and offering another dish) |
 | Constraint violations | 0 |
-| Average tool calls | 5.0 per intent, 3.4 per turn |
-| Latency per turn | mean 4.50 s, p95 14.09 s |
-| LLM tokens | 276,945 |
-| LLM cost at list price | $0.0894 total, $0.00223 per intent |
+| Average tool calls | 5.0 per intent, 3.3 per turn |
+| Latency per turn | mean 3.24 s, p95 8.62 s |
+| LLM tokens | 280,327 |
+| LLM cost at list price | $0.0907 total, $0.00227 per intent |
 | Who answered (turns) | gemini:gemini-3.5-flash-lite: 35, code: 25 |
 
-**Failures**
-- #5 “order 10 paneer biryanis for the office” (Pune): said it isn't available and offered something
+No failures in this run.
 <!-- evals:end -->
 
 `code` turns are the ones no model should decide: a yes, a no, or a request too vague to act on. `planner` is the built-in planner, which costs nothing and also takes over when an LLM is rate limited.
