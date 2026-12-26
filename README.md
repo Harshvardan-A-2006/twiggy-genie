@@ -108,6 +108,8 @@ Run on 2026-12-26 13:39 UTC against `https://twiggy-genie-5m4b.onrender.com`.
 
 **A failure the evals caught.** "Chicken biryani for two" in Delhi added a chicken roll from *Biryani Express 93*. No Delhi restaurant in the dataset sells biryani, but search counted the word in the restaurant's name as a match. The first version of the eval missed it too, because it only checked that some dish was ordered. The eval now looks up whether the named dish is sold in that city, and search ignores dish words in restaurant names (`_match` in `app/catalog.py`, with a test in `tests/test_api.py`).
 
+**A failure with the real LLM, and what changed.** The first run with Gemini passed 36 of 40. Three failures were "jain food, gluten free": Gemini found good dishes, then asked which one instead of adding the best. A stronger instruction next to the search result was not enough, and 3 of 5 repeat runs still asked. So the rule moved into code. `is_clear_order` in `policy.py` recognises a clear request, and if the model didn't act on it, `planner.finish` adds the best match. The fourth failure was a dessert under ₹150 in Hyderabad, where nothing costs that little: Gemini searched until it ran out of steps, and now the planner takes over.
+
 ## Beyond the must-haves
 
 - Streaming replies with a readable list of tool calls

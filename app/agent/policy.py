@@ -190,6 +190,19 @@ def decide(text: str, state: dict, cart: dict) -> tuple[str, str]:
     return "act", ""
 
 
+WANTS_TO_CHOOSE = re.compile(r"\b(show|list|options|which|what|suggest|recommend|compare|dikhao|batao)\b|\?\s*$")
+
+
+def is_clear_order(text: str, request: Request, cart: dict) -> bool:
+    """A new request that names something to search for, and isn't a question, an edit or about an order.
+
+    For these Genie must put a dish in the cart. It is easy to change, and nothing is ordered without a yes.
+    """
+    t = text.lower()
+    other = (WANTS_TO_CHOOSE, EDIT, TRACK, CANCEL, USUAL, SHOW_CART)
+    return request.is_concrete() and not cart["items"] and not any(p.search(t) for p in other)
+
+
 def time_of_day_chips(user) -> list[str]:
     """Suggestions that suit the hour in India."""
     hour = datetime.now(timezone(timedelta(hours=5, minutes=30))).hour

@@ -87,6 +87,30 @@ def _filters(r: policy.Request) -> dict:
             "min_spice": r.min_spice, "max_spice": r.max_spice, "sort_by": "price" if r.cheap else None}
 
 
+async def finish(r: policy.Request, tools: Toolbox) -> str | None:
+    """Add the best match for a clear request that the LLM answered with a question instead.
+
+    Returns None, and changes nothing, if what the user asked for isn't available: then the LLM's reply stands.
+    """
+    offered_by_llm = tools.state.get("options")
+    try:
+        found = await tools.call("search_restaurants", query=f"{r.dish} {r.restaurant}".strip(),
+                                 cuisine=None if r.dish else r.cuisine, limit=10, **_filters(r))
+        if found["restaurants"] and found["exact_match"]:
+            return await _add(tools, _best(r, found), r.quantity or 1)
+    except ToolFailed:
+        pass
+    tools.state["options"] = offered_by_llm
+    return None
+
+
+def _best(r: policy.Request, found: dict) -> dict:
+    restaurants = found["restaurants"]
+    if not (r.dish or r.restaurant or r.dessert_ok):  # "dinner" or "something spicy" shouldn't bring a sweet
+        restaurants = [x for x in restaurants if x["cuisine"] != "Desserts"] or restaurants
+    return option(restaurants[0]["top_dishes"][0], restaurants[0])
+
+
 async def _find_and_add(r: policy.Request, tools: Toolbox) -> str:
     query = f"{r.dish} {r.restaurant}".strip()
     cuisine = None if r.dish else r.cuisine
@@ -98,11 +122,7 @@ async def _find_and_add(r: policy.Request, tools: Toolbox) -> str:
     if not found["exact_match"]:
         return (f"I couldn't find \"{query}\". The closest I have is {_offer(tools, found)}. "
                 "Would you like one of these?")
-    if not (query or r.dessert_ok):  # "dinner" or "something spicy" shouldn't bring a sweet
-        found["restaurants"] = [x for x in found["restaurants"] if x["cuisine"] != "Desserts"] or found["restaurants"]
-    restaurant = found["restaurants"][0]
-    best = option(restaurant["top_dishes"][0], restaurant)
-    return await _add(tools, best, r.quantity or 1)
+    return await _add(tools, _best(r, found), r.quantity or 1)
 
 
 async def _alternative(r: policy.Request, found: dict, tools: Toolbox) -> str:

@@ -154,6 +154,30 @@ def test_model_is_told_to_act_right_after_a_search(token, fake_llm):
     assert "List up to 3" in seen[3]["messages"][-1]["content"]
 
 
+def test_code_acts_when_the_llm_only_asks(token, fake_llm):
+    """The reminder above wasn't enough: Gemini still asked in 3 of 5 runs. Now code finishes the job."""
+    script, _ = fake_llm
+    script += [{"calls": [("search_restaurants", {})]}, {"text": "Would you like one of these?"}]
+    t = token("jain", ["gluten"], "Delhi")
+    turn = chat(t, "jain food, gluten free")
+    assert get(t, "/api/cart")["items"] and "Would you like" not in turn["text"]
+    assert any(e["type"] == "preview" for e in turn["events"]) and orders(t) == []
+
+
+@pytest.mark.parametrize("profile,message", [
+    (("nonveg", ["shellfish"], "Chennai"), "I want prawn curry"),     # unsafe for this user
+    (("nonveg", [], "Pune"), "chicken biryani for two"),              # not sold in this city
+    (("veg", [], "Delhi"), "show me something spicy"),                # wants to choose
+    (("veg", [], "Delhi"), "is jain food available?"),                # a question
+])
+def test_code_leaves_the_llm_reply_alone_otherwise(token, fake_llm, profile, message):
+    script, _ = fake_llm
+    script += [{"text": "Here is what I can offer."}]
+    t = token(*profile[:2], city=profile[2])
+    assert "Here is what I can offer." in chat(t, message)["text"]
+    assert get(t, "/api/cart")["items"] == []
+
+
 def test_planner_takes_over_when_the_llm_keeps_searching(token, fake_llm):
     """Found by the evals: nothing in Hyderabad costs under 150, and Gemini searched until it ran out of steps."""
     script, _ = fake_llm

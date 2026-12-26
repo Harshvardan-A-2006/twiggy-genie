@@ -4,7 +4,6 @@ Everything the user said about safety is attached to the calls here, in code, so
 "no peanuts" cannot cause a mistake.
 """
 import json
-import re
 import time
 
 import httpx2
@@ -12,8 +11,8 @@ from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
 from ..config import MCP_URL
+from .policy import WANTS_TO_CHOOSE
 
-WANTS_TO_CHOOSE = re.compile(r"\b(show|list|options|which|what|suggest|recommend|compare|dikhao|batao)\b")
 # The model never sees place_order. Only a "yes" from the user, recognised in code, can trigger it.
 HIDDEN_FROM_MODEL = {"place_order"}
 
@@ -137,7 +136,7 @@ def for_model(data: dict) -> str:
 def next_step(name: str, data: dict, user_text: str) -> str:
     """A short instruction placed next to the search result, where the model reads it last.
 
-    The rule is also in the system prompt, but the evals showed the model listing options instead of acting.
+    It helps, but a model may still ignore it, so genie.py checks the outcome.
     """
     if name != "search_restaurants":
         return ""

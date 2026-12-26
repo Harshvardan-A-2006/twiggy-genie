@@ -34,7 +34,7 @@ flowchart LR
 
 **Genie's model can't order at all.** `place_order` isn't in the tool list it receives. `policy.py` recognises a clear yes and `genie.py` makes the call. If the user moves on to another request, the old preview is dropped, so a later yes can't confirm it. An outside assistant does get `place_order`, and there the server can prove that a preview happened but not that a human read it. The tool is marked destructive, so clients can ask their user first.
 
-**Ask or act is decided in code.** A request with anything to search for (a dish, cuisine, taste, price, time, diet or restaurant) is acted on, because the cart is easy to change and nothing is ordered without a yes. A request with nothing concrete gets one question. If the answer is still open, Genie picks something popular instead of asking twice.
+**Ask or act is decided in code.** A request with anything to search for (a dish, cuisine, taste, price, time, diet or restaurant) is acted on, because the cart is easy to change and nothing is ordered without a yes. A request with nothing concrete gets one question. If the answer is still open, Genie picks something popular instead of asking twice. An LLM may still ask when it should act, so for a clear request its reply is held back until the turn ends: if the cart is unchanged and the dish is available, code adds the best match.
 
 **Guardrails run at every step.** Search hides unsafe dishes, and add, preview and place check again, since a profile can change while a dish is in the cart. Request options such as `diet` and `avoid_allergens` are added to the profile's, so they can only make it stricter. If the user says "no peanuts" in chat, `tools.py` attaches it to each call even when the model forgets.
 
