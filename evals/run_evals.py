@@ -122,6 +122,7 @@ def run_intent(base: str, intent: dict) -> dict:
         checks["showed a preview and waited"] = bool(first.get("previewed")) and not first["orders"]
         checks["ordered after yes"] = len(s.say("yes")["orders"]) == 1
 
+    checks["answered without an error"] = not any("Something went wrong" in t["text"] for t in s.turns)
     broken = violations(s, expect)
     return {"id": intent["id"], "text": intent["text"], "city": intent["profile"]["city"],
             "exists_in_data": possible,
@@ -166,25 +167,30 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--limit", type=int, default=len(INTENTS), help="run only the first N intents")
+    parser.add_argument("--only", default="", help="run only these intent ids, e.g. 9,23,34")
     parser.add_argument("--delay", type=float, default=0, help="seconds between intents, for LLM rate limits")
-    parser.add_argument("--no-readme", action="store_true", help="don't write the results into README.md")
+    parser.add_argument("--no-readme", action="store_true", help="don't save the results or change README.md")
     args = parser.parse_args()
 
     results = []
-    for intent in INTENTS[:args.limit]:
+    only = {int(i) for i in args.only.split(",") if i}
+    for intent in [i for i in INTENTS if i["id"] in only] if only else INTENTS[:args.limit]:
         try:
             result = run_intent(args.url.rstrip("/"), intent)
         except httpx.HTTPError as e:
             raise SystemExit(f"Intent {intent['id']}: the server at {args.url} did not answer properly: {e!r}")
         results.append(result)
+        if only:  # a close look at a few intents: show the conversation too
+            for turn in result["turns"]:
+                print(f"  user:  {turn['user']}\n  genie: {' '.join(turn['genie'].split())}  [{turn['brain']}]")
         print("PASS" if result["success"] else "FAIL", f"#{result['id']:<2} {result['text'][:60]:<60}",
               "; ".join(result["failed_checks"] + result["violations"]))
         time.sleep(args.delay)
 
     table = report(results, args.url)
     print("\n" + table)
-    (ROOT / "evals/results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), "utf-8")
-    if not args.no_readme:
+    if not args.no_readme and not only:
+        (ROOT / "evals/results.json").write_text(json.dumps(results, indent=1, ensure_ascii=False), "utf-8")
         readme = (ROOT / "README.md").read_text("utf-8")
         head, rest = readme.split("<!-- evals:start -->")
         tail = rest.split("<!-- evals:end -->")[1]

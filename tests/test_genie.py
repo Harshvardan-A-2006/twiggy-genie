@@ -142,6 +142,28 @@ def test_misbehaving_llm_cannot_order_or_break_rules(token, fake_llm):
     assert orders(t) == [] and get(t, "/api/cart")["items"] == []
 
 
+def test_model_is_told_to_act_right_after_a_search(token, fake_llm):
+    """Found by the evals: Gemini listed Jain dishes and asked, instead of adding the best one."""
+    script, seen = fake_llm
+    search = {"calls": [("search_restaurants", {})]}
+    script += [search, {"text": "ok"}, search, {"text": "ok"}]
+    t = token("jain", ["gluten"])
+    chat(t, "jain food, gluten free")
+    assert "call add_to_cart now" in seen[1]["messages"][-1]["content"]
+    chat(t, "show me jain options")
+    assert "List up to 3" in seen[3]["messages"][-1]["content"]
+
+
+def test_planner_takes_over_when_the_llm_keeps_searching(token, fake_llm):
+    """Found by the evals: nothing in Hyderabad costs under 150, and Gemini searched until it ran out of steps."""
+    script, _ = fake_llm
+    script += [{"calls": [("search_restaurants", {"cuisine": "Desserts"})]}] * 6
+    t = token("veg", ["tree_nut"], "Hyderabad")
+    turn = chat(t, "a dessert under 150")
+    assert turn["events"][-1]["brain"] == "planner" and "cheapest" in turn["text"]
+    assert get(t, "/api/cart")["items"] == []
+
+
 def test_planner_answers_when_the_llm_is_rate_limited(token, fake_llm):
     t = token("veg")
     turn = chat(t, "masala dosa")

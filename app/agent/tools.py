@@ -4,6 +4,7 @@ Everything the user said about safety is attached to the calls here, in code, so
 "no peanuts" cannot cause a mistake.
 """
 import json
+import re
 import time
 
 import httpx2
@@ -12,6 +13,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from ..config import MCP_URL
 
+WANTS_TO_CHOOSE = re.compile(r"\b(show|list|options|which|what|suggest|recommend|compare|dikhao|batao)\b")
 # The model never sees place_order. Only a "yes" from the user, recognised in code, can trigger it.
 HIDDEN_FROM_MODEL = {"place_order"}
 
@@ -130,6 +132,23 @@ def for_model(data: dict) -> str:
             return [trim(v) for v in value[:15]]
         return value
     return json.dumps(trim(data), ensure_ascii=False)
+
+
+def next_step(name: str, data: dict, user_text: str) -> str:
+    """A short instruction placed next to the search result, where the model reads it last.
+
+    The rule is also in the system prompt, but the evals showed the model listing options instead of acting.
+    """
+    if name != "search_restaurants":
+        return ""
+    if not data["restaurants"]:
+        return "NEXT: search at most once more, with fewer filters. If that is empty too, reply without searching."
+    if not data["exact_match"] or data["hidden_for_safety"] and data["total_restaurants"] == 0:
+        return "NEXT: say it isn't available and offer up to 3 of these. Add nothing."
+    if WANTS_TO_CHOOSE.search(user_text.lower()):
+        return "NEXT: the user wants to choose. List up to 3 options."
+    return ("NEXT: if this is what the user asked for, call add_to_cart now with the best match, and don't ask which "
+            "one. If it is only a substitute for something unavailable, offer it instead and add nothing.")
 
 
 def connect(token: str) -> tuple[httpx2.AsyncClient, Client]:
